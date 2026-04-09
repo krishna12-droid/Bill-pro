@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const cors = require('cors');
 const { PrismaClient } = require('@prisma/client');
 
@@ -193,6 +194,14 @@ app.get('/api/analytics', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
+// Serve frontend statically in production
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(path.join(__dirname, '../frontend/dist')));
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, '../frontend/dist/index.html'));
+  });
+}
 
 app.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);

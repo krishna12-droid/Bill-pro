@@ -11,6 +11,7 @@
   "description": "",
   "dependencies": {
     "@prisma/client": "^5.22.0",
+    "billing-system": "file:..",
     "body-parser": "^1.20.2",
     "cors": "^2.8.5",
     "express": "^4.21.0",
