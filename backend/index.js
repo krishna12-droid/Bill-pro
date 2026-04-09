@@ -11,44 +11,6 @@ app.use(cors());
 app.use(express.json());
 
 // =======================
-// CUSTOMER API
-// =======================
-app.get('/api/customers', async (req, res) => {
-  try {
-    const customers = await prisma.customer.findMany({ orderBy: { createdAt: 'desc' } });
-    res.json(customers);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-app.post('/api/customers', async (req, res) => {
-  try {
-    const customer = await prisma.customer.create({ data: req.body });
-    res.json(customer);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-app.put('/api/customers/:id', async (req, res) => {
-  try {
-    const id = parseInt(req.params.id);
-    const customer = await prisma.customer.update({ where: { id }, data: req.body });
-    res.json(customer);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-app.delete('/api/customers/:id', async (req, res) => {
-  try {
-    const id = parseInt(req.params.id);
-    await prisma.customer.delete({ where: { id } });
-    res.json({ success: true });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-// =======================
 // PRODUCT API
 // =======================
 app.get('/api/products', async (req, res) => {
@@ -96,7 +58,7 @@ app.delete('/api/products/:id', async (req, res) => {
 app.get('/api/invoices', async (req, res) => {
   try {
     const invoices = await prisma.invoice.findMany({
-      include: { customer: true, items: { include: { product: true } } },
+      include: { items: { include: { product: true } } },
       orderBy: { date: 'desc' }
     });
     res.json(invoices);
@@ -107,7 +69,7 @@ app.get('/api/invoices', async (req, res) => {
 
 app.post('/api/invoices', async (req, res) => {
   try {
-    const { customerId, dueDate, status, items } = req.body;
+    const { clientName, dueDate, status, items } = req.body;
     
     // Calculate total amount
     let totalAmount = 0;
@@ -117,7 +79,7 @@ app.post('/api/invoices', async (req, res) => {
 
     const invoice = await prisma.invoice.create({
       data: {
-        customerId: parseInt(customerId),
+        clientName: clientName || "Guest",
         dueDate: dueDate ? new Date(dueDate) : null,
         status: status || 'Pending',
         totalAmount,
@@ -129,7 +91,7 @@ app.post('/api/invoices', async (req, res) => {
           }))
         }
       },
-      include: { customer: true, items: true }
+      include: { items: true }
     });
     res.json(invoice);
   } catch (error) {
@@ -174,18 +136,15 @@ app.get('/api/analytics', async (req, res) => {
     
     const recentInvoices = await prisma.invoice.findMany({
       take: 5,
-      orderBy: { date: 'desc' },
-      include: { customer: true }
+      orderBy: { date: 'desc' }
     });
 
-    const customerCount = await prisma.customer.count();
     const productCount = await prisma.product.count();
 
     res.json({
       totalInvoices,
       revenue,
       outstanding,
-      customerCount,
       productCount,
       recentInvoices
     });
