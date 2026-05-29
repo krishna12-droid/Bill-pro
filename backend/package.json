@@ -1,23 +1,25 @@
 {
-  "name": "backend",
+  "name": "billpro-backend",
   "version": "1.0.0",
   "main": "index.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "node index.js",
+    "start": "node index.js",
+    "build": "npx prisma generate && npx prisma db push"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "BillPro Billing System Backend",
   "dependencies": {
     "@prisma/client": "^5.22.0",
-    "billing-system": "file:..",
     "body-parser": "^1.20.2",
     "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
     "express": "^4.21.0",
     "prisma": "^5.22.0"
-  },
-  "devDependencies": {
-    "dotenv": "^17.3.1"
   }
 }

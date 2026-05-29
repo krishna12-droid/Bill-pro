@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.rendercloud.com/schema/render.yaml",
+  "build": {
+    "command": "npm install && npx prisma generate && npx prisma db push"
+  },
+  "start": {
+    "command": "node index.js"
+  }
+}
